@@ -1,0 +1,65 @@
+-- ===============================
+-- answers.sql
+-- SQL Solutions for Normalization Assignment
+-- ===============================
+
+-- =============================================
+-- Question 1: Achieving 1NF (First Normal Form)
+-- =============================================
+
+-- Original Table: ProductDetail
+-- OrderID | CustomerName | Products
+-- 101     | John Doe     | Laptop, Mouse
+-- 102     | Jane Smith   | Tablet, Keyboard, Mouse
+-- 103     | Emily Clark  | Phone
+
+-- 1NF Rule: Each column should contain atomic (single) values.
+-- Transforming multi-valued Products into single rows.
+
+-- Create 1NF table
+CREATE TABLE ProductDetail_1NF AS
+SELECT 101 AS OrderID, 'John Doe' AS CustomerName, 'Laptop' AS Product
+UNION ALL
+SELECT 101, 'John Doe', 'Mouse'
+UNION ALL
+SELECT 102, 'Jane Smith', 'Tablet'
+UNION ALL
+SELECT 102, 'Jane Smith', 'Keyboard'
+UNION ALL
+SELECT 102, 'Jane Smith', 'Mouse'
+UNION ALL
+SELECT 103, 'Emily Clark', 'Phone';
+
+-- Verify 1NF result
+SELECT * FROM ProductDetail_1NF;
+
+-- =============================================
+-- Question 2: Achieving 2NF (Second Normal Form)
+-- =============================================
+
+-- Original Table: OrderDetails (already 1NF)
+-- OrderID | CustomerName | Product  | Quantity
+-- 101     | John Doe     | Laptop   | 2
+-- 101     | John Doe     | Mouse    | 1
+-- 102     | Jane Smith   | Tablet   | 3
+-- 102     | Jane Smith   | Keyboard | 1
+-- 102     | Jane Smith   | Mouse    | 2
+-- 103     | Emily Clark  | Phone    | 1
+
+-- Problem:
+-- CustomerName depends only on OrderID (partial dependency)
+-- This violates 2NF because non-key columns must depend on the full primary key
+
+-- Step 1: Create Orders table to remove partial dependency
+CREATE TABLE Orders AS
+SELECT DISTINCT OrderID, CustomerName
+FROM OrderDetails;
+
+-- Step 2: Create OrderProducts table with full functional dependency
+CREATE TABLE OrderProducts AS
+SELECT OrderID, Product, Quantity
+FROM OrderDetails;
+
+-- Step 3: Verify 2NF result
+SELECT * FROM Orders;
+SELECT * FROM OrderProducts;
